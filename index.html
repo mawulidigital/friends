@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truth or Dare ❤️</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #10131c;
+    color: white;
+    min-height: 100vh;
+    padding: 25px 15px;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    text-align: center;
+}
+
+h1 {
+    color: #ff718b;
+    font-size: 32px;
+    margin: 15px 0 8px;
+}
+
+.subtitle {
+    color: #b5bdcc;
+    margin-bottom: 25px;
+}
+
+.turn-box {
+    background: #26364d;
+    padding: 22px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+.turn-box h2 {
+    margin-bottom: 15px;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    font-size: 15px;
+    font-weight: bold;
+    border-radius: 9px;
+    transition: 0.2s;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+}
+
+.switch-btn {
+    background: #ff718b;
+    color: #171923;
+    padding: 12px 20px;
+}
+
+.filters {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 10px 20px;
+    background: #26364d;
+    color: white;
+}
+
+.filter-btn.active {
+    background: #ff718b;
+    color: #171923;
+}
+
+.number-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.number-btn {
+    padding: 17px 5px;
+    background: #405570;
+    color: white;
+    font-size: 17px;
+}
+
+.number-btn:disabled {
+    background: #202a38;
+    color: #657083;
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.challenge {
+    display: none;
+    background: #26364d;
+    padding: 25px;
+    border-radius: 15px;
+    margin-top: 25px;
+}
+
+.challenge.show {
+    display: block;
+}
+
+.type {
+    display: inline-block;
+    padding: 8px 18px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.truth {
+    background: #244b70;
+    color: #8dcaff;
+}
+
+.dare {
+    background: #59402a;
+    color: #ffd18b;
+}
+
+.challenge h2 {
+    font-size: 22px;
+    line-height: 1.5;
+    margin-bottom: 25px;
+}
+
+.action-btn {
+    padding: 12px 18px;
+    margin: 5px;
+    background: #ff718b;
+    color: #171923;
+}
+
+.secondary-btn {
+    background: #405570;
+    color: white;
+}
+
+.progress {
+    margin-top: 25px;
+    color: #aab4c5;
+    font-size: 14px;
+}
+
+.progress-bar {
+    background: #26364d;
+    height: 7px;
+    border-radius: 10px;
+    margin-top: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #ff718b;
+    width: 0%;
+    transition: 0.3s;
+}
+
+.restart {
+    margin-top: 20px;
+    padding: 12px 20px;
+    background: transparent;
+    color: #ff718b;
+    border: 1px solid #ff718b;
+}
+
+footer {
+    margin-top: 35px;
+    color: #657083;
+    font-size: 13px;
+}
+
+@media(max-width: 400px) {
+    .number-grid {
+        gap: 7px;
+    }
+
+    .number-btn {
+        padding: 15px 3px;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Truth or Dare ❤️</h1>
+    <p class="subtitle">
+        Two people, one game, endless conversations.
+    </p>
+
+    <div class="turn-box">
+        <h2 id="turnText">It's Player 1's turn!</h2>
+        <button class="switch-btn" onclick="switchPlayer()">
+            Switch Turn
+        </button>
+    </div>
+
+    <h3>Pick a number from 1 to 50</h3>
+
+    <div class="filters">
+        <button class="filter-btn active" onclick="setFilter('All', this)">All</button>
+        <button class="filter-btn" onclick="setFilter('Truth', this)">Truth</button>
+        <button class="filter-btn" onclick="setFilter('Dare', this)">Dare</button>
+    </div>
+
+    <div class="number-grid" id="numberGrid"></div>
+
+    <div class="challenge" id="challengeBox">
+        <div class="type" id="challengeType">TRUTH</div>
+
+        <h2 id="challengeText"></h2>
+
+        <button class="action-btn" onclick="nextPlayer()">
+            Completed – Next Player
+        </button>
+
+        <button class="action-btn secondary-btn" onclick="skipChallenge()">
+            Skip Challenge
+        </button>
+    </div>
+
+    <div class="progress">
+        <p id="progressText">0 / 50 challenges completed</p>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <button class="restart" onclick="restartGame()">
+        Restart Game
+    </button>
+
+    <footer>
+        Have fun, respect boundaries and enjoy getting to know each other.
+    </footer>
+
+</div>
+
+<script>
+
+// GAME QUESTIONS
+
+const challenges = [
+
+["Truth", "What made you interested in talking to me in the first place?"],
+["Dare", "Describe me using three emojis."],
+["Truth", "What is something people usually misunderstand about your personality?"],
+["Dare", "Send a voice note saying my name in the funniest way possible."],
+["Truth", "Are you naturally shy when talking to someone new?"],
+["Dare", "Tell me a joke. You have one chance to make me laugh."],
+["Truth", "What does your ideal day look like?"],
+["Dare", "Send me a song you think I should listen to."],
+["Truth", "What is one thing you could talk about for hours?"],
+["Dare", "Describe yourself without mentioning your appearance."],
+
+["Truth", "What is your biggest pet peeve when chatting with someone?"],
+["Dare", "Introduce yourself in a voice note like a radio presenter."],
+["Truth", "Are you more comfortable texting or calling?"],
+["Dare", "Tell me two truths and one lie about yourself. I'll guess the lie."],
+["Truth", "What is your funniest childhood memory?"],
+["Dare", "Use five words to describe your current mood."],
+["Truth", "What kind of humour makes you laugh the most?"],
+["Dare", "Share a picture of something around you right now, if comfortable."],
+["Truth", "What is one thing you wish you could do more often?"],
+["Dare", "Give me a random nickname and use it for the next three turns."],
+
+["Truth", "What is something you are passionate about?"],
+["Dare", "Describe your favourite movie without mentioning its title."],
+["Truth", "What makes you feel comfortable around someone?"],
+["Dare", "Ask me a question you've been wanting to ask."],
+["Truth", "What is your biggest strength as a friend?"],
+["Dare", "Sing a few seconds of your favourite song in a voice note."],
+["Truth", "What makes you lose interest in a conversation?"],
+["Dare", "Imagine we're stuck in an elevator. How would you entertain us?"],
+["Truth", "Do you believe two people can develop a genuine connection online?"],
+["Dare", "Give me three random questions to answer quickly."],
+
+["Truth", "What is something you find difficult to tell people about yourself?"],
+["Dare", "Advertise yourself as if you were a product. Make it funny."],
+["Truth", "What does loyalty mean to you in a friendship?"],
+["Dare", "Tell me something interesting about your hometown."],
+["Truth", "What experience would you love to share with a close friend?"],
+["Dare", "Make up a funny story about how we might meet for the first time."],
+["Truth", "How do you normally show someone that you care about them?"],
+["Dare", "Give me a genuine compliment that isn't about appearance."],
+["Truth", "What is your biggest fear when getting close to new people?"],
+["Dare", "Choose a song that describes the kind of friendship you want."],
+
+["Truth", "What quality makes you trust someone?"],
+["Dare", "Tell me one thing you would like us to try together someday."],
+["Truth", "What are you currently trying to improve about yourself?"],
+["Dare", "Describe what you think our first meeting might be like."],
+["Truth", "What makes a conversation unforgettable for you?"],
+["Dare", "Give me a fun challenge to complete before our next conversation."],
+["Truth", "What would you want a close friend to understand about you?"],
+["Dare", "Tell me something you appreciate about our conversations so far."],
+["Truth", "What would make you maintain a friendship for years?"],
+["Dare", "Ask me one meaningful question and answer it yourself too."]
+
+];
+
+// GAME VARIABLES
+
+let currentPlayer = 1;
+let usedNumbers = [];
+let currentFilter = "All";
+let selectedNumber = null;
+
+// DISPLAY NUMBER BUTTONS
+
+function renderNumbers() {
+
+    const grid = document.getElementById("numberGrid");
+
+    grid.innerHTML = "";
+
+    challenges.forEach((challenge, index) => {
+
+        const number = index + 1;
+
+        if (
+            currentFilter !== "All" &&
+            challenge[0] !== currentFilter
+        ) {
+            return;
+        }
+
+        const button = document.createElement("button");
+
+        button.className = "number-btn";
+        button.textContent = number;
+
+        button.disabled = usedNumbers.includes(number);
+
+        button.onclick = () => selectNumber(number);
+
+        grid.appendChild(button);
+
+    });
+
+}
+
+// SELECT A NUMBER
+
+function selectNumber(number) {
+
+    if (usedNumbers.includes(number)) return;
+
+    selectedNumber = number;
+
+    usedNumbers.push(number);
+
+    const challenge = challenges[number - 1];
+
+    const type = document.getElementById("challengeType");
+    const text = document.getElementById("challengeText");
+
+    type.textContent = challenge[0].toUpperCase();
+
+    type.className = "type " + challenge[0].toLowerCase();
+
+    text.textContent = challenge[1];
+
+    document.getElementById("challengeBox").classList.add("show");
+
+    renderNumbers();
+    updateProgress();
+
+}
+
+// SWITCH PLAYER
+
+function switchPlayer() {
+
+    currentPlayer = currentPlayer === 1 ? 2 : 1;
+
+    document.getElementById("turnText").textContent =
+        `It's Player ${currentPlayer}'s turn!`;
+
+}
+
+// NEXT PLAYER
+
+function nextPlayer() {
+
+    document.getElementById("challengeBox").classList.remove("show");
+
+    switchPlayer();
+
+    selectedNumber = null;
+
+}
+
+// SKIP CHALLENGE
+
+function skipChallenge() {
+
+    if (selectedNumber !== null) {
+
+        usedNumbers = usedNumbers.filter(
+            number => number !== selectedNumber
+        );
+
+    }
+
+    selectedNumber = null;
+
+    document.getElementById("challengeBox").classList.remove("show");
+
+    renderNumbers();
+    updateProgress();
+
+    switchPlayer();
+
+}
+
+// FILTER CHALLENGES
+
+function setFilter(filter, button) {
+
+    currentFilter = filter;
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    renderNumbers();
+
+}
+
+// UPDATE PROGRESS
+
+function updateProgress() {
+
+    const completed = usedNumbers.length;
+
+    document.getElementById("progressText").textContent =
+        `${completed} / 50 challenges completed`;
+
+    document.getElementById("progressFill").style.width =
+        `${(completed / 50) * 100}%`;
+
+}
+
+// RESTART GAME
+
+function restartGame() {
+
+    if (!confirm("Are you sure you want to restart the game?")) {
+        return;
+    }
+
+    currentPlayer = 1;
+    usedNumbers = [];
+    selectedNumber = null;
+    currentFilter = "All";
+
+    document.getElementById("turnText").textContent =
+        "It's Player 1's turn!";
+
+    document.getElementById("challengeBox").classList.remove("show");
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    document.querySelector(".filter-btn").classList.add("active");
+
+    renderNumbers();
+    updateProgress();
+
+}
+
+// START GAME
+
+renderNumbers();
+
+</script>
+
+</body>
+</html>
